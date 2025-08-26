@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ledayna — Mesuttundan Sana</title>
+  <style>
+    :root{--bg1:#0f1020;--bg2:#2b0735;--accent:#ff6b9a;--soft:#ffd6e8}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{background:linear-gradient(180deg,var(--bg1),var(--bg2));color:white;overflow:hidden}
+
+    .hearts-layer{position:absolute;inset:0;pointer-events:none}
+    .hearts-layer i{position:absolute;display:block;opacity:0.85}
+    @keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:0}10%{opacity:0.9}100%{transform:translateY(-900px) scale(1.6);opacity:0}}
+
+    .card{position:relative;z-index:3;max-width:820px;margin:6vh auto;background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.02));backdrop-filter:blur(6px);border-radius:20px;padding:28px 32px;box-shadow:0 8px 30px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.04)}
+    h1{font-size:34px;margin:0 0 8px 0;letter-spacing:0.4px}
+    p.lead{margin:0 0 18px 0;color:rgba(255,255,255,0.85)}
+
+    .avatar{width:120px;height:120px;border-radius:18px;background:linear-gradient(135deg,var(--accent),#ffb1d0);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;color:var(--bg1);box-shadow:0 6px 18px rgba(0,0,0,0.45)}
+
+    .cta{margin-top:14px}
+    .btn{background:linear-gradient(90deg,var(--accent),#ff9ab2);border:none;padding:12px 18px;border-radius:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(255,107,154,0.18);transition:transform .18s ease,box-shadow .18s}
+    .btn:active{transform:translateY(2px)}
+
+    .overlay{position:fixed;inset:0;background:rgba(5,5,10,0.55);display:flex;align-items:center;justify-content:center;z-index:5;backdrop-filter:blur(4px)}
+    .modal{width:90%;max-width:720px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:18px;padding:26px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 12px 40px rgba(0,0,0,0.6)}
+    .bubble{background:linear-gradient(180deg,#ffffff11,#ffffff08);padding:18px;border-radius:12px;min-height:90px;display:flex;align-items:center}
+    .typewriter{font-size:18px;line-height:1.5;white-space:pre-wrap}
+
+    .controls{display:flex;gap:12px;justify-content:flex-end;margin-top:14px}
+    .small{padding:8px 12px;border-radius:10px}
+
+    footer{position:fixed;left:16px;bottom:16px;font-size:13px;color:rgba(255,255,255,0.6)}
+    @media (max-width:520px){h1{font-size:22px}.avatar{width:88px;height:88px;font-size:20px}}
+  </style>
+</head>
+<body>
+  <div class="hearts-layer" aria-hidden="true"></div>
+
+  <div class="card" role="main">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:20px">
+      <div style="flex:1">
+        <h1>Ledayna — Sadece Sana</h1>
+        <p class="lead"> sana gönderdiğim  mesajlar, adım adım burada açılıyor. 💌</p>
+        <div class="cta">
+          <button class="btn" id="openBtn">Mesutunun sana mesajı var — Bak</button>
+        </div>
+      </div>
+      <div class="avatar">L</div>
+    </div>
+  </div>
+
+  <footer>♥ Mesajlar sadece <strong>Ledayna</strong> için yazıldı.</footer>
+
+  <div class="overlay" id="overlay" style="display:none">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
+        <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ffb1d0);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--bg1)">M</div>
+        <div>
+          <div id="modalTitle" style="font-weight:700;font-size:18px">Mesut'un mesajı</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.6)">Sana adım adım söyleyeceklerim var...</div>
+        </div>
+      </div>
+
+      <div class="bubble">
+        <div class="typewriter" id="messageArea"> </div>
+      </div>
+
+      <div class="controls">
+        <button class="small" id="closeBtn">Kapat</button>
+        <button class="btn" id="nextBtn">Başla</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop></audio>
+
+  <script>
+    const messages = [
+      "Ledynam...\nUzaktan olsak da, kalbim hep seninle. Her mesajımda sana biraz daha yakın oluyorum.",
+      "Seninle konuşmak, günümün en güzel anı. Sesini duymak olmasa bile, hayalin yeter bana.",
+      "Mesafeler sadece rakamlardan ibaret, çünkü her düşündüğümde, sen bana çok yakın oluyorsun.",
+      "Her gece sana yazdığım mesajlar, yıldızlara karışıyor ve sana ulaşmasını diliyorum.\nSanki sen de gökyüzüne bakarken beni hissediyorsun.",
+      "Ledayna, uzak olsak da ben hep buradayım; kalbim ve ruhum sana ait.♥"
+    ];
+
+    const overlay = document.getElementById('overlay');
+    const openBtn = document.getElementById('openBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const messageArea = document.getElementById('messageArea');
+    const bgMusic = document.getElementById('bgMusic');
+
+    let idx = 0;
+    let typing = null;
+
+    function showOverlay(){overlay.style.display='flex'; idx=0; nextBtn.textContent='Başla'; messageArea.textContent=''; bgMusic.play();}
+    function hideOverlay(){overlay.style.display='none'; clearTimeout(typing); bgMusic.pause(); bgMusic.currentTime=0;}
+
+    openBtn.addEventListener('click', ()=>{showOverlay();});
+    closeBtn.addEventListener('click', ()=>{hideOverlay();});
+
+    function typeText(text, cb){
+      messageArea.textContent = '';
+      let i=0;
+      function step(){
+        if(i<=text.length){
+          messageArea.textContent = text.slice(0,i);
+          i++;
+          typing = setTimeout(step, 28 + Math.random()*40);
+        } else {
+          typing = null; if(cb) cb();
+        }
+      }
+      step();
+    }
+
+    nextBtn.addEventListener('click', ()=>{
+      if(!typing){
+        if(idx < messages.length){
+          typeText(messages[idx], ()=>{ nextBtn.textContent = (idx < messages.length-1) ? 'Devam' : 'Son'; });
+          idx++;
+        } else {
+          typeText("Seni çok seviyorum, Ledayna. Mesafeler sadece bir sayı, sen hep kalbimdesin. ♥", ()=>{ nextBtn.textContent = 'Kapat'; });
+          idx = messages.length; 
+        }
+      } else {
+        clearTimeout(typing);
+        const current = messages[Math.max(0, idx-1)];
+        messageArea.textContent = current;
+        typing = null;
+        nextBtn.textContent = (idx < messages.length) ? ((idx===0)?'Başla':'Devam') : 'Son';
+      }
+    });
+
+    (function makeHearts(){
+      const container = document.querySelector('.hearts-layer');
+      for(let i=0;i<18;i++){
+        const el = document.createElement('i');
+        const size = Math.random()*28+12;
+        el.style.fontSize = (size*0.9)+'px';
+        el.style.left = Math.random()*100+'%';
+        el.style.bottom = - (Math.random()*40) + 'px';
+        el.style.opacity = 0.9 - Math.random()*0.5;
+        el.style.position = 'absolute';
+        el.style.animation = 'floatUp ' + (8+Math.random()*8) + 's linear infinite';
+        el.style.animationDelay = (Math.random()*6)+'s';
+        el.textContent = '❤';
+        container.appendChild(el);
+      }
+    })();
+
+    document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') hideOverlay(); });
+    window.addEventListener('load', ()=>{ setTimeout(()=>{ openBtn.animate([{transform:'scale(0.92)'},{transform:'scale(1)'}],{duration:420,fill:'both'}) },420); });
+  </script>
+</body>
+</html>
